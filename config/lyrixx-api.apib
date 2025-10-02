@@ -1,0 +1,200 @@
+FORMAT: 1A
+HOST: https://polls.apiblueprint.org/
+
+# Lyrixx API
+
+Lyrixx API provides endpoints for real-time lyrics synchronization using Apiary, song recognition, and multi-language translation services.
+
+## Group Song Recognition
+
+Resources related to song identification and metadata extraction.
+
+## Song Recognition [/recognize]
+
+### Identify Song [POST]
+
+Identify a song from audio fingerprint using ACRCloud or similar services.
+
++ Request (application/json)
+
+        {
+            "audio_data": "base64_encoded_audio_fingerprint",
+            "duration": 10,
+            "sample_rate": 44100
+        }
+
++ Response 200 (application/json)
+
+        {
+            "status": "success",
+            "data": {
+                "title": "Bohemian Rhapsody",
+                "artist": "Queen",
+                "album": "A Night at the Opera",
+                "release_date": "1975-10-31",
+                "duration": 355,
+                "acrid": "acr_cloud_track_id_123456"
+            },
+            "confidence": 0.95
+        }
+
++ Response 404 (application/json)
+
+        {
+            "status": "error",
+            "message": "Song not found",
+            "error_code": "SONG_NOT_FOUND"
+        }
+
+## Group Lyrics
+
+Resources related to lyrics retrieval and synchronization.
+
+## Lyrics Collection [/lyrics]
+
+### Get Lyrics [GET /lyrics{?title,artist,sync}]
+
+Retrieve lyrics for a specific song, optionally with timing synchronization.
+
++ Parameters
+    + title (string, required) - The song title
+    + artist (string, required) - The artist name
+    + sync (boolean, optional) - Whether to include timing synchronization
+        + Default: false
+
++ Response 200 (application/json)
+
+        {
+            "status": "success",
+            "data": {
+                "title": "Bohemian Rhapsody",
+                "artist": "Queen",
+                "lyrics": [
+                    {
+                        "timestamp": "00:00:00.00",
+                        "text": "Is this the real life?"
+                    },
+                    {
+                        "timestamp": "00:00:02.50",
+                        "text": "Is this just fantasy?"
+                    }
+                ],
+                "source": "genius",
+                "language": "en",
+                "synchronized": true
+            }
+        }
+
+### Search Lyrics [GET /lyrics/search{?query,limit}]
+
+Search for songs and their lyrics.
+
++ Parameters
+    + query (string, required) - Search query (song title, artist, or lyrics fragment)
+    + limit (number, optional) - Maximum number of results
+        + Default: 10
+
++ Response 200 (application/json)
+
+        {
+            "status": "success",
+            "data": {
+                "results": [
+                    {
+                        "title": "Bohemian Rhapsody",
+                        "artist": "Queen",
+                        "album": "A Night at the Opera",
+                        "preview": "Is this the real life? Is this just fantasy?...",
+                        "match_score": 0.98
+                    }
+                ],
+                "total": 1,
+                "page": 1
+            }
+        }
+
+## Group Translation
+
+Resources related to lyrics translation services.
+
+## Translation [/translate]
+
+### Translate Lyrics [POST]
+
+Translate lyrics to a different language.
+
++ Request (application/json)
+
+        {
+            "text": "Is this the real life? Is this just fantasy?",
+            "source_language": "en",
+            "target_language": "es",
+            "preserve_timing": true
+        }
+
++ Response 200 (application/json)
+
+        {
+            "status": "success",
+            "data": {
+                "translated_text": "¿Es esta la vida real? ¿Es esto solo fantasía?",
+                "source_language": "en",
+                "target_language": "es",
+                "confidence": 0.94,
+                "service": "google_translate"
+            }
+        }
+
+## Group Audio
+
+Resources related to audio processing and capture.
+
+## Audio Processing [/audio]
+
+### Process Audio [POST /audio/process]
+
+Process audio for song recognition fingerprinting.
+
++ Request (multipart/form-data)
+
+    + Attributes
+        + audio_file (file, required) - Audio file to process
+        + format (string, optional) - Audio format (wav, mp3, flac)
+        + duration (number, optional) - Processing duration in seconds
+
++ Response 200 (application/json)
+
+        {
+            "status": "success",
+            "data": {
+                "fingerprint": "base64_encoded_fingerprint",
+                "duration": 10.5,
+                "sample_rate": 44100,
+                "channels": 2,
+                "format": "wav"
+            }
+        }
+
+## Group Configuration
+
+Resources related to application configuration and status.
+
+## Health Check [/health]
+
+### Check API Status [GET]
+
+Get the current status of the Lyrixx API services.
+
++ Response 200 (application/json)
+
+        {
+            "status": "healthy",
+            "timestamp": "2025-09-22T10:30:00Z",
+            "services": {
+                "song_recognition": "online",
+                "lyrics_service": "online",
+                "translation": "online",
+                "audio_processing": "online"
+            },
+            "version": "1.0.0"
+        }
